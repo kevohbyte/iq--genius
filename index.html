@@ -1,0 +1,1090 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IQ Genius</title>
+<meta charset="UTF-8">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        
+body {
+    background: #FFFFFF;
+    color: #263238;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 25px 15px;
+}
+
+.container {
+    max-width: 500px;
+    margin: 40px auto;
+}
+
+h1 {
+    color: #168653;
+}
+
+h2, h3 {
+    color: #167A4B;
+}
+
+p {
+    color: #455A64;
+}
+
+button {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin: 12px 0;
+    border: none;
+    border-radius: 8px;
+    background: #168653;
+    color: white;
+    font-size: 16px;
+}
+
+button:disabled {
+    opacity: 0.4;
+}
+
+.answer {
+    background: #E8F5EE;
+    border: 1px solid #B7DCC6;
+    color: #263238;
+}
+
+.selected {
+    background: #168653;
+    color: white;
+}
+
+#progress {
+    color: #168653;
+}
+
+.progress-container {
+    width: 100%;
+    height: 10px;
+    background: #E0E0E0;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+
+#progressBar {
+    width: 0%;
+    height: 100%;
+    background: #168653;
+    border-radius: 10px;
+    transition: width 0.3s;
+}
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>IQ GENIUS</h1>
+
+
+    
+<div id="welcome">
+    <h2>Discover Your Thinking Potential</h2>
+    <p>Challenge your reasoning skills with 30 questions.</p>
+
+    <button onclick="showRegister()">Create Account</button>
+    <button onclick="showLogin()">Login</button>
+    <button onclick="startTest()">Continue as Guest</button>
+</div>
+
+<div id="register" style="display:none;">
+    <h2>Create Your IQ Genius Account</h2>
+
+    <input type="email" id="registerEmail" placeholder="Enter your email">
+    <input type="password" id="registerPassword" placeholder="Create a password">
+
+    <button onclick="registerUser()">Register</button>
+    <button onclick="showLogin()">Already have an account? Login</button>
+    <button onclick="showWelcome()">Back</button>
+
+    <p id="registerMessage"></p>
+</div>
+
+<div id="login" style="display:none;">
+    <h2>Welcome Back</h2>
+
+    <input type="email" id="loginEmail" placeholder="Enter your email">
+
+    <input type="password" id="loginPassword" placeholder="Enter your password">
+
+    <button onclick="loginUser()">Login</button>
+
+    <button onclick="showRegister()">Create Account</button>
+
+    <button onclick="showWelcome()">Back</button>
+
+    <p id="loginMessage"></p>
+</div>
+
+
+<div id="accountStatus" style="display:none;">
+    <h3>My IQ Genius Account</h3>
+    <p>Logged in as: <span id="userEmail"></span></p>
+    <button onclick="logoutUser()">Logout</button>
+</div>
+
+    <div id="quiz" style="display:none;">
+       <h3 id="timer" style="color:#168653;">
+    Time Remaining: 10:00
+</h3>
+        <p id="progress"></p>
+<div style="width:100%; height:14px; background:#344563; border-radius:10px; margin:20px 0; overflow:hidden;">
+    <div id="progressBar" style="width:0%; height:100%; background:#45C5FF; border-radius:10px; transition:width 0.3s;"></div>
+</div>
+        <h2 id="question"></h2>
+        <div id="answers"></div>
+        <button id="next" onclick="nextQuestion()" disabled>
+            Next Question
+        </button>
+    </div>
+
+    
+<div id="result" style="display:none;">
+
+    <h2 style="color:#168653;">Your Test Results</h2>
+
+    <p style="font-size:16px;">
+        Thank you for completing the IQ Genius assessment!
+    </p>
+
+    <div style="
+        background:#E8F5EE;
+        border:1px solid #B7DCC6;
+        border-radius:12px;
+        padding:20px;
+        margin:20px 0;
+    ">
+
+        <p style="color:#455A64;">Your Score</p>
+
+        <h1 id="score" style="
+            font-size:42px;
+            color:#168653;
+            margin:10px 0;
+        "></h1>
+
+        <p id="message" style="
+            color:#263238;
+            line-height:1.6;
+        "></p>
+
+    </div>
+    <div id="performanceSummary" style="
+    background:#E8F5EE;
+    border:1px solid #B7DCC6;
+    border-radius:12px;
+    padding:20px;
+    margin:20px 0;
+    text-align:left;
+">
+
+    <h2 style="color:#168653;text-align:center;">
+        IQ Genius Performance Summary
+    </h2>
+
+    <div id="summaryDetails"></div>
+
+</div>
+<div id="progressTracking" style="
+    background:#F5F9F6;
+    border:1px solid #B7DCC6;
+    border-radius:12px;
+    padding:20px;
+    margin:20px 0;
+    text-align:left;
+">
+
+    <h3 style="color:#168653;">
+        Your Progress History
+    </h3>
+
+    <p style="color:#455A64;">
+        Track your performance across multiple test attempts.
+    </p>
+<div style="
+    background:#FFFFFF;
+    border:1px solid #D5E5DA;
+    border-radius:10px;
+    padding:15px;
+    margin:15px 0;
+">
+
+    <h4 style="color:#168653;">
+        Your Performance Trend
+    </h4>
+
+    <canvas id="progressChart" style="
+        width:100%;
+        height:220px;
+    "></canvas>
+
+</div>
+    <div id="progressHistory"></div>
+
+</div>
+<h3 style="color:#167A4B;">Performance by Category</h3>
+
+<div id="categoryResults" style="
+    background:#F5F9F6;
+    border:1px solid #D5E5DA;
+    border-radius:10px;
+    padding:15px;
+    margin:20px 0;
+    text-align:left;
+">
+</div>
+
+<div id="performanceInsights" style="
+    background:#E8F5EE;
+    border:1px solid #B7DCC6;
+    border-radius:10px;
+    padding:15px;
+    margin:20px 0;
+    text-align:left;
+">
+</div>
+
+<div id="recommendations" style="
+    background:#F5F9F6;
+    border:1px solid #D5E5DA;
+    border-radius:10px;
+    padding:15px;
+    margin:20px 0;
+    text-align:left;
+">
+</div>
+<div id="learningPlan" style="
+    background:#F5F9F6;
+    border:1px solid #B7DCC6;
+    border-radius:12px;
+    padding:20px;
+    margin:20px 0;
+    text-align:left;
+">
+
+    <h3 style="color:#168653;">
+        Your Personalised Learning Plan
+    </h3>
+
+    <p style="color:#455A64;">
+        Your recommended activities are based on your performance in each reasoning category.
+    </p>
+
+    <div id="learningPlanDetails"></div>
+
+</div>
+<div id="answerReview" style="
+    background:#FFFFFF;
+    border:1px solid #B7DCC6;
+    border-radius:10px;
+    padding:15px;
+    margin:20px 0;
+    text-align:left;
+">
+
+    <h3 style="color:#168653;">
+        Detailed Answer Review
+    </h3>
+
+    <p style="color:#455A64;">
+        Review your answers and learn why each correct answer is right.
+    </p>
+
+    <div id="answerDetails"></div>
+
+</div>
+    <h3 style="color:#167A4B;">What's Next?</h3>
+
+    <p>
+        Keep practising to strengthen your reasoning,
+        problem-solving and analytical skills.
+    </p>
+
+    <button onclick="location.reload()">
+        Retake Test
+    </button>
+
+    <p style="font-size:12px;color:#78909C;margin-top:20px;">
+        IQ Genius Practice Assessment
+    </p>
+
+    <p style="font-size:12px;color:#78909C;">
+        This is a practice-test score, not a validated IQ score.
+    </p>
+
+</div>
+
+
+
+</div>
+
+<script>
+
+const SUPABASE_URL = "https://yswlsarvwdjeohbvnaxo.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_mGNDFCEowPaDpJBO3C00aA_Yvb1vnpo";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+    
+);
+console.log("IQ Genius Supabase client initialized:", !!supabaseClient);
+function showWelcome() {
+    document.getElementById("welcome").style.display = "block";
+    document.getElementById("register").style.display = "none";
+    document.getElementById("login").style.display = "none";
+    document.getElementById("accountStatus").style.display = "none";
+}
+
+function showRegister() {
+    document.getElementById("welcome").style.display = "none";
+    document.getElementById("register").style.display = "block";
+    document.getElementById("login").style.display = "none";
+}
+
+function showLogin() {
+    document.getElementById("welcome").style.display = "none";
+    document.getElementById("register").style.display = "none";
+    document.getElementById("login").style.display = "block";
+}
+
+async function registerUser() {
+    const email = document.getElementById("registerEmail").value.trim();
+    const password = document.getElementById("registerPassword").value;
+    const message = document.getElementById("registerMessage");
+
+    if (!email || !password) {
+        message.textContent = "Please enter your email and password.";
+        return;
+    }
+
+    if (password.length < 8) {
+        message.textContent = "Password must be at least 8 characters.";
+        return;
+    }
+
+    message.textContent = "Creating your account...";
+
+    const { data, error } = await supabaseClient.auth.signUp({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    message.textContent =
+        "Registration successful! Check your email to confirm your account.";
+}
+
+async function loginUser() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+    const message = document.getElementById("loginMessage");
+
+    if (!email || !password) {
+        message.textContent = "Please enter your email and password.";
+        return;
+    }
+
+    message.textContent = "Logging in...";
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    message.textContent = "Login successful! Welcome to IQ Genius.";
+
+    document.getElementById("welcome").style.display = "none";
+    document.getElementById("register").style.display = "none";
+    document.getElementById("login").style.display = "none";
+    document.getElementById("accountStatus").style.display = "block";
+    document.getElementById("userEmail").textContent = data.user.email;
+}
+
+async function logoutUser() {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    showWelcome();
+    alert("You have successfully logged out.");
+}
+
+const questions = [
+
+/* NUMERICAL REASONING */
+
+["Complete the sequence: 2, 4, 6, 8, ?",["9","10","12","14"],1],
+["Complete: 5, 10, 15, 20, ?",["22","24","25","30"],2],
+["What is 12 × 8?",["86","92","96","108"],2],
+["Complete: 3, 6, 12, 24, ?",["36","42","48","54"],2],
+["A number is increased by 20% and becomes 180. What was the original number?",["140","145","150","160"],2],
+["Complete the sequence: 4, 9, 19, 39, 79, ?",["149","157","159","161"],2],
+
+/* ABSTRACT REASONING */
+
+["Which shape has four equal sides?",["Triangle","Square","Circle","Oval"],1],
+["Which comes next: ▲, ■, ▲, ■, ?",["▲","■","●","◆"],0],
+["Which is different?",["Circle","Square","Triangle","Cube"],3],
+["Complete: AB, CD, EF, GH, ?",["HI","IJ","JK","KL"],1],
+["Complete the pattern: ○, △△, □□□, ○○○○, ?",["△△△△△","□□□□□","○○○○○","△△△△"],0],
+["Which symbol completes the sequence: ↑, →, ↓, ←, ↑, →, ?",["↑","→","↓","←"],2],
+
+/* LOGICAL REASONING */
+
+["All dogs are animals. Max is a dog. What is Max?",["A plant","An animal","A bird","A fish"],1],
+["If today is Wednesday, what day will it be in 10 days?",["Friday","Saturday","Sunday","Monday"],1],
+["A farmer has 12 cows. All but 5 escape. How many remain?",["5","7","12","17"],0],
+["John is taller than Peter. Peter is taller than Mark. Who is shortest?",["John","Peter","Mark","Cannot tell"],2],
+["All R are S. No S are T. Which statement must be true?",["Some R are T","No R are T","All T are R","Some S are T"],1],
+["Four people are standing in a line. Peter is ahead of John. Mary is ahead of Peter. James is behind John. Who is first in the line?",["John","James","Peter","Mary"],3],
+
+/* VERBAL REASONING */
+
+["Choose the opposite of generous.",["Kind","Selfish","Helpful","Friendly"],1],
+["Bird is to nest as bee is to:",["Cave","Hive","Web","Burrow"],1],
+["Which word does not belong?",["Mercury","Venus","Earth","Moon"],3],
+["Complete: Book is to reading as fork is to:",["Writing","Eating","Drawing","Speaking"],1],
+["Choose the closest meaning of mitigate.",["Increase","Reduce","Ignore","Prevent"],1],
+["Author is to manuscript as composer is to:",["Painting","Sculpture","Musical score","Novel"],2],
+
+/* SPATIAL REASONING */
+
+["How many corners does a cube have?",["4","6","8","12"],2],
+["How many faces does a standard cube have?",["4","5","6","8"],2],
+["Which shape can be folded into a cube?",["A cross-shaped arrangement of six equal squares","A circle","A single square","A triangle"],0],
+["If you face north and turn right, which direction are you facing?",["West","South","East","North"],2],
+["A 3 by 3 square grid is made using nine equal smaller squares. How many squares of all sizes are there?",["9","12","14","16"],2],
+["A cube is painted on all six outer faces and cut into 64 equal smaller cubes. How many smaller cubes have exactly two painted faces?",["12","24","32","36"],1]
+
+];
+const explanations = [
+
+/* NUMERICAL REASONING */
+
+"The numbers increase by 2 each time: 2, 4, 6, 8, 10.",
+
+"The sequence increases by 5 each time. Therefore, 20 + 5 = 25.",
+
+"12 multiplied by 8 equals 96.",
+
+"Each number is multiplied by 2. Therefore, 24 multiplied by 2 equals 48.",
+
+"If the original number is increased by 20%, the result is 120% of the original. 180 divided by 1.2 equals 150.",
+
+"Each number is multiplied by 2 and then increased by 1. Therefore, 79 × 2 + 1 = 159.",
+
+
+/* ABSTRACT REASONING */
+
+"A square has four equal sides and four right angles.",
+
+"The pattern alternates between a triangle and a square. After the square, the triangle comes next.",
+
+"A cube is three-dimensional, while a circle, square and triangle are two-dimensional shapes.",
+
+"The letters advance in pairs: AB, CD, EF, GH. The next pair is IJ.",
+
+"The number of symbols increases by one each time, while the shapes repeat in this order: circle, triangle, square. The next group is five triangles.",
+
+"The arrows rotate clockwise: up, right, down, left. After right, the next direction is down.",
+
+
+/* LOGICAL REASONING */
+
+"Max is a dog, and all dogs belong to the animal group. Therefore, Max is an animal.",
+
+"Ten days contain one full week and three extra days. Wednesday plus three days is Saturday.",
+
+"All but five means five cows remain. The other seven escape.",
+
+"John is taller than Peter, and Peter is taller than Mark. Therefore, Mark is the shortest.",
+
+"All R belong to S, and no S belong to T. Therefore, no R can belong to T.",
+
+"Mary is ahead of Peter, Peter is ahead of John, and James is behind John. Therefore, Mary is first.",
+
+
+/* VERBAL REASONING */
+
+"Generous means willing to give or share. Selfish describes someone unwilling to share, making it the opposite.",
+
+"A bird lives in a nest, while a bee lives in a hive.",
+
+"Mercury, Venus and Earth are planets. The Moon is a natural satellite.",
+
+"A book is used for reading, just as a fork is used for eating.",
+
+"Mitigate means to make something less severe or intense. Reduce is the closest meaning.",
+
+"An author creates a manuscript, while a composer creates a musical score.",
+
+
+/* SPATIAL REASONING */
+
+"A cube has eight corners, also called vertices.",
+
+"A standard cube has six square faces.",
+
+"A valid cube net consists of six connected equal squares arranged so they can fold into a cube.",
+
+"When facing north, turning right means facing east.",
+
+"A 3 by 3 grid contains nine small squares, four larger 2 by 2 squares and one large 3 by 3 square. The total is 14.",
+
+"A painted 4 by 4 by 4 cube has 12 edges. Each edge contains two smaller cubes that have exactly two painted faces. Therefore, 12 × 2 = 24."
+
+];
+
+let current = 0;
+let timeLeft = 600;
+let timerInterval;
+
+function startTimer() {
+    timerInterval = setInterval(function() {
+        let minutes = Math.floor(timeLeft / 60);
+        let seconds = timeLeft % 60;
+
+        document.getElementById("timer").textContent =
+            "Time Remaining: " +
+            minutes + ":" + seconds.toString().padStart(2, "0");
+
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            showResult();
+            return;
+        }
+
+        timeLeft--;
+    }, 1000);
+}
+let totalCorrect = 0;
+let selected = null;
+let userAnswers = [];
+let resultSaved = false;
+let categoryScores = [0, 0, 0, 0, 0];
+
+function startTest() {
+resultSaved = false;
+    document.getElementById("welcome").style.display = "none";
+    document.getElementById("quiz").style.display = "block";
+
+    showQuestion();
+    startTimer();
+}
+
+function showQuestion() {
+    selected = null;
+
+    const q = questions[current];
+    document.getElementById("progressBar").style.width =
+    ((current + 1) / questions.length * 100) + "%";
+
+    document.getElementById("progress").textContent =
+        "Question " + (current + 1) + " of 30";
+
+    document.getElementById("question").textContent = q[0];
+
+    const area = document.getElementById("answers");
+    area.innerHTML = "";
+
+    q[1].forEach((answer, index) => {
+        const btn = document.createElement("button");
+        btn.textContent = answer;
+        btn.className = "answer";
+
+        btn.onclick = function() {
+            selected = index;
+
+            document.querySelectorAll(".answer").forEach(b => {
+                b.classList.remove("selected");
+            });
+
+            btn.classList.add("selected");
+
+            document.getElementById("next").disabled = false;
+        };
+
+        area.appendChild(btn);
+    });
+
+    document.getElementById("next").textContent =
+        current === 29 ? "Finish Test" : "Next Question";
+
+    document.getElementById("next").disabled = true;
+}
+
+function nextQuestion() {
+    if (selected === null) return;
+
+    if (selected === questions[current][2]) {
+    totalCorrect++;
+
+    let categoryIndex = Math.floor(current / 6);
+    categoryScores[categoryIndex]++;
+}
+userAnswers[current] = selected;
+    current++;
+
+    if (current < questions.length) {
+        showQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function showResult() {
+    clearInterval(timerInterval);
+    document.getElementById("quiz").style.display = "none";
+    document.getElementById("result").style.display = "block";
+
+    let percentage = (totalCorrect / questions.length) * 100;
+if (!resultSaved) {
+
+    let history = JSON.parse(
+        localStorage.getItem("iqGeniusProgress") || "[]"
+    );
+
+    let newResult = {
+        date: new Date().toLocaleDateString(),
+        score: totalCorrect,
+        percentage: Number(percentage.toFixed(1)),
+        categories: categoryScores.slice()
+    };
+
+    history.push(newResult);
+
+    localStorage.setItem(
+        "iqGeniusProgress",
+        JSON.stringify(history)
+    );
+
+    resultSaved = true;
+}
+
+// Display previous attempts
+
+let savedHistory = JSON.parse(
+    localStorage.getItem("iqGeniusProgress") || "[]"
+);
+
+let historyHTML = "";
+
+for (let i = savedHistory.length - 1; i >= 0; i--) {
+
+    let attempt = savedHistory[i];
+
+    historyHTML +=
+        "<div style='padding:12px;margin:12px 0;background:#FFFFFF;border:1px solid #D5E5DA;border-radius:8px;'>" +
+
+        "<strong style='color:#168653;'>Attempt " +
+        (i + 1) + "</strong>" +
+
+        "<p>Date: " + attempt.date + "</p>" +
+
+        "<p>Score: <strong>" +
+        attempt.score + " / 30 (" +
+        attempt.percentage + "%)</strong></p>" +
+
+        "</div>";
+}
+
+document.getElementById("progressHistory").innerHTML =
+    historyHTML;
+    // Draw performance trend chart
+
+const chart = document.getElementById("progressChart");
+const ctx = chart.getContext("2d");
+
+const chartWidth = 600;
+const chartHeight = 260;
+
+chart.width = chartWidth;
+chart.height = chartHeight;
+
+ctx.clearRect(0, 0, chartWidth, chartHeight);
+
+const scores = savedHistory.map(item => item.percentage);
+
+const left = 55;
+const right = 570;
+const top = 25;
+const bottom = 210;
+
+// Draw horizontal grid lines
+
+ctx.strokeStyle = "#E0E0E0";
+ctx.lineWidth = 1;
+
+for (let i = 0; i <= 4; i++) {
+
+    let y = bottom - (i * 50);
+
+    ctx.beginPath();
+    ctx.moveTo(left, y);
+    ctx.lineTo(right, y);
+    ctx.stroke();
+
+    ctx.fillStyle = "#455A64";
+    ctx.font = "12px Arial";
+    ctx.fillText((i * 25) + "%", 8, y + 4);
+}
+
+// Plot scores
+
+ctx.strokeStyle = "#168653";
+ctx.lineWidth = 3;
+ctx.beginPath();
+
+scores.forEach((score, i) => {
+
+    let x = scores.length === 1
+        ? (left + right) / 2
+        : left + (i / (scores.length - 1)) * (right - left);
+
+    let y = bottom - (score / 100) * 200;
+
+    if (i === 0) {
+        ctx.moveTo(x, y);
+    } else {
+        ctx.lineTo(x, y);
+    }
+});
+
+ctx.stroke();
+
+// Draw score points and labels
+
+scores.forEach((score, i) => {
+
+    let x = scores.length === 1
+        ? (left + right) / 2
+        : left + (i / (scores.length - 1)) * (right - left);
+
+    let y = bottom - (score / 100) * 200;
+
+    ctx.fillStyle = "#168653";
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#263238";
+    ctx.font = "bold 12px Arial";
+    ctx.textAlign = "center";
+
+    ctx.fillText(score + "%", x, y - 12);
+
+    ctx.fillStyle = "#455A64";
+    ctx.font = "11px Arial";
+    ctx.fillText("A" + (i + 1), x, bottom + 20);
+});
+
+ctx.textAlign = "left";
+    let performance = "";
+    let feedback = "";
+
+    if (percentage >= 90) {
+        performance = "Excellent Performance!";
+        feedback = "Outstanding work! You demonstrated strong reasoning skills.";
+    } else if (percentage >= 75) {
+        performance = "Very Good Performance!";
+        feedback = "Great work! You performed very well.";
+    } else if (percentage >= 60) {
+        performance = "Good Performance!";
+        feedback = "Good effort! Keep practising.";
+    } else if (percentage >= 40) {
+        performance = "Fair Performance";
+        feedback = "You're making progress. Keep practising.";
+    } else {
+        performance = "Keep Practising!";
+        feedback = "Every attempt is an opportunity to improve.";
+    }
+
+    document.getElementById("score").textContent =
+        totalCorrect + " / " + questions.length;
+
+    document.getElementById("message").innerHTML =
+        percentage.toFixed(1) + "%<br><br>" +
+        performance + "<br><br>" +
+        "You answered " + totalCorrect +
+        " questions correctly.<br>" + feedback +
+        "<br><br>This is a practice-test score, not a validated IQ score.";
+        const categoryNames = [
+    "Numerical Reasoning",
+    "Abstract Reasoning",
+    "Logical Reasoning",
+    "Verbal Reasoning",
+    "Spatial Reasoning"
+];
+
+let categoryHTML = "";
+
+for (let i = 0; i < categoryNames.length; i++) {
+
+    let percentage = (categoryScores[i] / 6) * 100;
+
+    categoryHTML +=
+        "<div style='margin:18px 0;text-align:left;'>" +
+
+        "<div style='display:flex;justify-content:space-between;margin-bottom:7px;'>" +
+
+        "<strong style='color:#263238;'>" +
+        categoryNames[i] +
+        "</strong>" +
+
+        "<strong style='color:#168653;'>" +
+        categoryScores[i] + " / 6" +
+        "</strong>" +
+
+        "</div>" +
+
+        "<div style='width:100%;height:10px;background:#E0E0E0;border-radius:10px;overflow:hidden;'>" +
+
+        "<div style='width:" + percentage +
+        "%;height:100%;background:#168653;border-radius:10px;transition:width 0.4s;'></div>" +
+
+        "</div>" +
+        "</div>";
+}
+document.getElementById("categoryResults").innerHTML = categoryHTML;
+
+let highestScore = Math.max(...categoryScores);
+let lowestScore = Math.min(...categoryScores);
+
+let strongestAreas = [];
+let improvementAreas = [];
+
+for (let i = 0; i < categoryNames.length; i++) {
+
+    if (categoryScores[i] === highestScore) {
+        strongestAreas.push(categoryNames[i]);
+    }
+
+    if (categoryScores[i] === lowestScore) {
+        improvementAreas.push(categoryNames[i]);
+    }
+}
+
+document.getElementById("performanceInsights").innerHTML =
+
+    "<h3 style='color:#168653;'>Your Strengths</h3>" +
+    "<p>You performed best in: <strong>" +
+    strongestAreas.join(", ") +
+    "</strong> (" + highestScore + "/6).</p>" +
+
+    "<h3 style='color:#168653;'>Areas for Improvement</h3>" +
+    "<p>You may benefit from more practice in: <strong>" +
+    improvementAreas.join(", ") +
+    "</strong> (" + lowestScore + "/6).</p>";
+    let summaryHTML =
+
+    "<p><strong>Overall Score:</strong> " +
+    totalCorrect + " / " + questions.length +
+    " (" + percentage.toFixed(1) + "%)</p>" +
+
+    "<p><strong>Performance Level:</strong> " +
+    performance + "</p>" +
+
+    "<p><strong>Strongest Area:</strong> " +
+    strongestAreas.join(", ") +
+    "</p>" +
+
+    "<p><strong>Area for Improvement:</strong> " +
+    improvementAreas.join(", ") +
+    "</p>" +
+
+    "<p style='color:#455A64;line-height:1.6;'>" +
+    feedback +
+    "</p>";
+
+document.getElementById("summaryDetails").innerHTML =
+    summaryHTML;
+    const learningActivities = [
+    [
+        "Practise number sequences and identify the rules behind them.",
+        "Solve percentage, multiplication and division problems.",
+        "Try multi-step numerical puzzles."
+    ],
+    [
+        "Practise identifying patterns in shapes and symbols.",
+        "Solve puzzles involving alternating sequences.",
+        "Try more complex visual pattern challenges."
+    ],
+    [
+        "Practise deductive reasoning using statements and conclusions.",
+        "Solve ordering and comparison problems.",
+        "Try multi-step logic puzzles."
+    ],
+    [
+        "Practise vocabulary and word meanings.",
+        "Solve word analogy and relationship questions.",
+        "Read short passages and identify their main ideas."
+    ],
+    [
+        "Practise identifying shapes and their properties.",
+        "Solve cube nets and shape-folding puzzles.",
+        "Try mental rotation and spatial visualisation exercises."
+    ]
+];
+
+let learningHTML = "";
+
+for (let i = 0; i < categoryNames.length; i++) {
+
+    learningHTML +=
+        "<div style='margin:20px 0;padding-bottom:15px;border-bottom:1px solid #D5E5DA;'>" +
+
+        "<h4 style='color:#168653;'>" +
+        categoryNames[i] +
+        " — " + categoryScores[i] + "/6</h4>";
+
+    if (categoryScores[i] <= 2) {
+
+        learningHTML +=
+            "<p><strong>Focus area:</strong> This category needs more practice.</p>";
+
+    } else if (categoryScores[i] <= 4) {
+
+        learningHTML +=
+            "<p><strong>Development area:</strong> You are building your skills. Keep practising.</p>";
+
+    } else {
+
+        learningHTML +=
+            "<p><strong>Strong area:</strong> Maintain your progress with more challenging exercises.</p>";
+    }
+
+    learningHTML += "<p><strong>Recommended activities:</strong></p><ul>";
+
+    for (let j = 0; j < learningActivities[i].length; j++) {
+
+        learningHTML +=
+            "<li style='margin:8px 0;color:#455A64;'>" +
+            learningActivities[i][j] +
+            "</li>";
+    }
+
+    learningHTML += "</ul></div>";
+}
+
+document.getElementById("learningPlanDetails").innerHTML =
+    learningHTML;
+const practiceTips = [
+    "Practise number sequences, percentages and mental calculations.",
+    "Practise identifying patterns, shapes and visual relationships.",
+    "Practise logical deductions, comparisons and problem-solving.",
+    "Practise vocabulary, analogies and word relationships.",
+    "Practise shape recognition, spatial patterns and mental rotation."
+];
+
+let recommendationHTML =
+    "<h3 style='color:#168653;'>Your Personalised Practice Guide</h3>";
+
+for (let i = 0; i < categoryNames.length; i++) {
+
+    recommendationHTML +=
+        "<div style='margin:15px 0;'>" +
+        "<strong style='color:#263238;'>" +
+        categoryNames[i] + "</strong><br>";
+
+    if (categoryScores[i] < 4) {
+        recommendationHTML +=
+            "<p style='color:#455A64;'>" +
+            practiceTips[i] + "</p>";
+    } else {
+        recommendationHTML +=
+            "<p style='color:#455A64;'>Good performance! " +
+            "Continue practising to maintain and strengthen this skill.</p>";
+    }
+
+    recommendationHTML += "</div>";
+}
+
+document.getElementById("recommendations").innerHTML =
+    recommendationHTML;
+    let reviewHTML = "";
+
+for (let i = 0; i < questions.length; i++) {
+
+    let question = questions[i];
+    let selectedAnswer = userAnswers[i];
+    let correctAnswer = question[2];
+
+    let isCorrect = selectedAnswer === correctAnswer;
+
+    let status = selectedAnswer === undefined
+        ? "Not answered"
+        : isCorrect ? "Correct" : "Incorrect";
+
+    let statusColor = selectedAnswer === undefined
+        ? "#78909C"
+        : isCorrect ? "#168653" : "#D32F2F";
+
+    reviewHTML +=
+
+        "<details style='border:1px solid #D5E5DA;border-radius:8px;margin:12px 0;padding:12px;background:#FFFFFF;'>" +
+
+        "<summary style='cursor:pointer;color:#263238;font-weight:bold;'>" +
+
+        "Question " + (i + 1) +
+
+        " <span style='color:" + statusColor + ";'>— " +
+        status + "</span>" +
+
+        "</summary>" +
+
+        "<div style='padding-top:12px;'>" +
+
+        "<p><strong>" + question[0] + "</strong></p>" +
+
+        "<p>Your answer: <strong>" +
+        (selectedAnswer === undefined
+            ? "Not answered"
+            : question[1][selectedAnswer]) +
+        "</strong></p>" +
+
+        "<p>Correct answer: <strong>" +
+        question[1][correctAnswer] +
+        "</strong></p>" +
+
+        "<p style='color:#455A64;line-height:1.6;'>" +
+        explanations[i] +
+        "</p>" +
+
+        "</div>" +
+
+        "</details>";
+}
+
+document.getElementById("answerDetails").innerHTML = reviewHTML;
+}
+</script>
+
+</body>
+</html>
