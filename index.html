@@ -136,9 +136,27 @@ button:disabled {
     <p>Logged in as: <span id="userEmail"></span></p>
 
     <button onclick="startTest()">Start Your Test</button>
-
+    <button onclick="showMyProgress()">My Progress</button>
     <button onclick="logoutUser()">Logout</button>
 </div>
+
+
+<div id="myProgress" style="display:none;">
+
+    <h2>My Progress</h2>
+
+    <p>Your personal IQ Genius performance history.</p>
+
+    <div id="progressSummary"></div>
+
+    <h3>Previous Test Attempts</h3>
+
+    <div id="cloudHistory"></div>
+
+    <button onclick="showAccount()">Back to My Account</button>
+
+</div>
+
 
     <div id="quiz" style="display:none;">
        <h3 id="timer" style="color:#168653;">
@@ -439,6 +457,87 @@ async function logoutUser() {
     showWelcome();
     alert("You have successfully logged out.");
 }
+
+async function showMyProgress() {
+
+    document.getElementById("accountStatus").style.display = "none";
+    document.getElementById("myProgress").style.display = "block";
+
+    const historyDiv = document.getElementById("cloudHistory");
+    const summaryDiv = document.getElementById("progressSummary");
+
+    historyDiv.innerHTML = "Loading your results...";
+    summaryDiv.innerHTML = "";
+
+    const { data: userData, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError || !userData.user) {
+        historyDiv.textContent = "Please log in to view your progress.";
+        return;
+    }
+
+    const { data: results, error } = await supabaseClient
+        .from("test_results")
+        .select("*")
+        .eq("user_id", userData.user.id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        historyDiv.textContent = "Unable to load results: " + error.message;
+        return;
+    }
+
+    if (!results || results.length === 0) {
+        historyDiv.textContent = "You haven't completed any tests yet.";
+        return;
+    }
+
+    const scores = results.map(item => item.percentage);
+
+    const bestScore = Math.max(...scores);
+
+    const averageScore =
+        scores.reduce((sum, score) => sum + score, 0) / scores.length;
+
+    summaryDiv.innerHTML =
+        "<p><strong>Total Attempts:</strong> " + results.length + "</p>" +
+        "<p><strong>Best Score:</strong> " + bestScore + "%</p>" +
+        "<p><strong>Average Score:</strong> " +
+        averageScore.toFixed(1) + "%</p>";
+
+    let historyHTML = "";
+
+    results.forEach((item, index) => {
+
+        historyHTML +=
+            "<div style='background:#E8F5EE;padding:15px;margin:12px 0;border-radius:8px;text-align:left;'>" +
+
+            "<h4 style='color:#168653;'>Attempt " +
+            (results.length - index) + "</h4>" +
+
+            "<p><strong>Score:</strong> " +
+            item.score + " / 30</p>" +
+
+            "<p><strong>Percentage:</strong> " +
+            item.percentage + "%</p>" +
+
+            "<p><strong>Date:</strong> " +
+            new Date(item.created_at).toLocaleString() + "</p>" +
+
+            "</div>";
+    });
+
+    historyDiv.innerHTML = historyHTML;
+}
+
+function showAccount() {
+
+    document.getElementById("myProgress").style.display = "none";
+
+    document.getElementById("accountStatus").style.display = "block";
+}
+
 
 const questions = [
 
