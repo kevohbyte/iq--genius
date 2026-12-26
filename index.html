@@ -518,10 +518,26 @@ async function showMyProgress() {
 
             "<p><strong>Score:</strong> " +
             item.score + " / 30</p>" +
+  "<p><strong>Percentage:</strong> " +
+item.percentage + "%</p>" +
 
-            "<p><strong>Percentage:</strong> " +
-            item.percentage + "%</p>" +
+"<p><strong>Numerical Reasoning:</strong> " +
+item.category_scores[0] + " / 6</p>" +
 
+"<p><strong>Abstract Reasoning:</strong> " +
+item.category_scores[1] + " / 6</p>" +
+
+"<p><strong>Logical Reasoning:</strong> " +
+item.category_scores[2] + " / 6</p>" +
+
+"<p><strong>Verbal Reasoning:</strong> " +
+item.category_scores[3] + " / 6</p>" +
+
+"<p><strong>Spatial Reasoning:</strong> " +
+item.category_scores[4] + " / 6</p>" +
+
+"<p><strong>Date:</strong> " +
+            
             "<p><strong>Date:</strong> " +
             new Date(item.created_at).toLocaleString() + "</p>" +
 
