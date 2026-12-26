@@ -1091,6 +1091,7 @@ for (let i = 0; i < questions.length; i++) {
 document.getElementById("answerDetails").innerHTML = reviewHTML;
 }
 
+
 let cloudResultSaved = false;
 
 async function saveResultToCloud() {
@@ -1100,7 +1101,13 @@ async function saveResultToCloud() {
     const { data: userData, error: userError } =
         await supabaseClient.auth.getUser();
 
-    if (userError || !userData.user) {
+    if (userError) {
+        alert("User check failed: " + userError.message);
+        return;
+    }
+
+    if (!userData.user) {
+        alert("No logged-in user found.");
         return;
     }
 
@@ -1116,14 +1123,15 @@ async function saveResultToCloud() {
         });
 
     if (error) {
-        console.error("Cloud saving failed:", error.message);
+        alert("Database error: " + error.message);
         return;
     }
 
     cloudResultSaved = true;
 
-    console.log("Test result saved successfully to Supabase!");
+    alert("SUCCESS! Your result has been saved to the cloud.");
 }
+
 
 </script>
 
