@@ -149,6 +149,12 @@ button:disabled {
 
     <div id="progressSummary"></div>
 
+    <h3>My Performance Trend</h3>
+
+<div style="background:white; padding:15px; border-radius:10px; margin:15px 0;">
+    <canvas id="cloudProgressChart" width="400" height="220" style="width:100%;"></canvas>
+</div>
+
     <h3>Previous Test Attempts</h3>
 
     <div id="cloudHistory"></div>
@@ -494,6 +500,68 @@ async function showMyProgress() {
     }
 
     const scores = results.map(item => item.percentage);
+    const chartCanvas = document.getElementById("cloudProgressChart");
+const ctx = chartCanvas.getContext("2d");
+
+ctx.clearRect(0, 0, chartCanvas.width, chartCanvas.height);
+
+const chartScores = [...results].reverse();
+
+const padding = 40;
+const chartWidth = chartCanvas.width - padding * 2;
+const chartHeight = chartCanvas.height - padding * 2;
+
+ctx.beginPath();
+ctx.strokeStyle = "#cccccc";
+ctx.lineWidth = 1;
+ctx.moveTo(padding, padding);
+ctx.lineTo(padding, chartCanvas.height - padding);
+ctx.lineTo(chartCanvas.width - padding, chartCanvas.height - padding);
+ctx.stroke();
+
+ctx.beginPath();
+ctx.strokeStyle = "#168653";
+ctx.lineWidth = 3;
+
+chartScores.forEach((item, index) => {
+    const x = padding +
+        (chartScores.length === 1 ? chartWidth / 2 :
+        index * chartWidth / (chartScores.length - 1));
+
+    const y = chartCanvas.height - padding -
+        (item.percentage / 100) * chartHeight;
+
+    if (index === 0) {
+        ctx.moveTo(x, y);
+    } else {
+        ctx.lineTo(x, y);
+    }
+});
+
+ctx.stroke();
+
+chartScores.forEach((item, index) => {
+    const x = padding +
+        (chartScores.length === 1 ? chartWidth / 2 :
+        index * chartWidth / (chartScores.length - 1));
+
+    const y = chartCanvas.height - padding -
+        (item.percentage / 100) * chartHeight;
+
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = "#168653";
+    ctx.fill();
+
+    ctx.fillStyle = "#101B35";
+    ctx.font = "12px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(
+        Number(item.percentage).toFixed(0) + "%",
+        x,
+        y - 10
+    );
+});
 
     const bestScore = Math.max(...scores);
 
