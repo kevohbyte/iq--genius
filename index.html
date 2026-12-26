@@ -595,6 +595,7 @@ let resultSaved = false;
 let categoryScores = [0, 0, 0, 0, 0];
 
 function startTest() {
+cloudResultSaved = false;
 resultSaved = false;
     document.getElementById("welcome").style.display = "none";
     document.getElementById("quiz").style.display = "block";
@@ -669,6 +670,7 @@ function showResult() {
     document.getElementById("result").style.display = "block";
 
     let percentage = (totalCorrect / questions.length) * 100;
+    saveResultToCloud();
 if (!resultSaved) {
 
     let history = JSON.parse(
@@ -1088,6 +1090,41 @@ for (let i = 0; i < questions.length; i++) {
 
 document.getElementById("answerDetails").innerHTML = reviewHTML;
 }
+
+let cloudResultSaved = false;
+
+async function saveResultToCloud() {
+
+    if (cloudResultSaved) return;
+
+    const { data: userData, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError || !userData.user) {
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("test_results")
+        .insert({
+            user_id: userData.user.id,
+            score: totalCorrect,
+            percentage: Number(
+                ((totalCorrect / questions.length) * 100).toFixed(2)
+            ),
+            category_scores: categoryScores
+        });
+
+    if (error) {
+        console.error("Cloud saving failed:", error.message);
+        return;
+    }
+
+    cloudResultSaved = true;
+
+    console.log("Test result saved successfully to Supabase!");
+}
+
 </script>
 
 </body>
